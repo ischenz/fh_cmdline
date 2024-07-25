@@ -48,8 +48,7 @@ static int hello(int argc, char **argv) {
 
 int main(int argc, char **argv) {
     cmdline_new("hello", hello);
-    while (1) {
-        cmdine_start(CMDLINE_USER);
-    }
+    cmdine_start(CMDLINE_USER);
+    return 0;
 }
 ```

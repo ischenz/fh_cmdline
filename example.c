@@ -2,7 +2,7 @@
  * @Author: ischen.x ischen.x@foxmail.com
  * @Date: 2024-07-25 17:04:20
  * @LastEditors: ischen.x ischen.x@foxmail.com
- * @LastEditTime: 2024-07-25 17:06:52
+ * @LastEditTime: 2024-07-25 17:31:14
  * 
  * Copyright (c) 2024 by fhchengz, All Rights Reserved. 
  */
@@ -18,7 +18,6 @@ static int hello(int argc, char **argv) {
 
 int main(int argc, char **argv) {
     cmdline_new("hello", hello);
-    while (1) {
-        cmdine_start(CMDLINE_USER);
-    }
+    cmdine_start(CMDLINE_USER);
+    return 0;
 }
