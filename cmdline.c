@@ -141,31 +141,6 @@ static int cmdline_list(int argc, char **argv)
     return 0;
 }
 
-static int cmdline_test(int argc, char **argv)
-{
-    for (int i = 0; i < argc; i++) {
-        printf(" * %d --> %s\r\n", i, argv[i]);
-    }
-    int c;
-    while ((c = getopt(argc, argv, "abc:")) != -1) {
-        switch (c) {
-        case 'a':
-            printf("a \r\n");
-            break;
-        case 'b':
-            printf("b \r\n");
-            break;
-        case 'c':
-            printf("c : %s\r\n", optarg);
-            break;
-        default:
-            break;
-        }
-    }
-    printf("optind: %d\r\n", optind);
-    return 0;
-}
-
 int cmdine_start(void)
 {
     char *line;
@@ -184,7 +159,6 @@ int cmdine_start(void)
         "Firmware compile time: %s %s\r\n", __DATE__, __TIME__
     );
     cmdline_new("cmdlist", cmdline_list);
-    cmdline_new("cmdline_test", cmdline_test);
     while (1){
         line = linenoise(CMDLINE_USER);
         if (line == NULL) {
