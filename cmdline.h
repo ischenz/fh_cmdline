@@ -2,7 +2,7 @@
  * @Author: ischen.x ischen.x@foxmail.com
  * @Date: 2024-07-11 13:29:34
  * @LastEditors: ischen.x ischen.x@foxmail.com
- * @LastEditTime: 2024-07-25 16:13:43
+ * @LastEditTime: 2024-07-25 16:27:55
  * 
  * Copyright (c) 2024 by ischen.x, All Rights Reserved. 
  */
@@ -24,6 +24,5 @@ typedef struct _cmd{
 int cmdine_start(void);
 int cmdline_new(const char *cmd, cmdline_cb cb);
 int cmdline_del(const char *cmd);
-int cmdline_get_ctrl_c(void);
 
 #endif /* __CMDLINE_H */

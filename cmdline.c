@@ -1,10 +1,11 @@
 #include "cmdline.h"
-#include <getopt.h>
+#include <stdint.h>
+#include <unistd.h>
 #include <string.h>
 #include <stdlib.h>
 
-
 #define CMDLINE_VERSION "1.0"
+#define CMDLINE_USER "chen@STM32F407: "
 
 typedef struct {
     int argc; // 参数个数
@@ -185,30 +186,14 @@ int cmdine_start(void)
     cmdline_new("cmdlist", cmdline_list);
     cmdline_new("cmdline_test", cmdline_test);
     while (1){
-        line = linenoise("chen@STM32F407: ");
+        line = linenoise(CMDLINE_USER);
         if (line == NULL) {
             printf("\r\nlinenoise err!!!");
             break;
         }
-        if (!strncmp(line,"historylen",10)) {
-            /* The "/historylen" command will change the history len. */
-            int len = atoi(line+10);
-            linenoiseHistorySetMaxLen(len);
-        } 
         linenoiseHistoryAdd(line);        
         cmdline(line);
         free(line);
-    }
-    return -1;
-}
-
-int cmdline_get_ctrl_c(void) 
-{
-    uint8_t data;
-    if (Read_RingBuff(&Uart1_RingBuff, &data) == RINGBUFF_OK) {
-        if (data == 0x03) {
-            return 0;
-        }
     }
     return -1;
 }
