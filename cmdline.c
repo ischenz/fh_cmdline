@@ -61,14 +61,14 @@ static void completion(const char *buf, linenoiseCompletions *lc) {
     }
 }
 
-static char *hints(const char *buf, int *color, int *bold) {
-    if (!strcasecmp(buf,"hello")) {
-        *color = 35;
-        *bold = 0;
-        return " World";
-    }
-    return NULL;
-}
+// static char *hints(const char *buf, int *color, int *bold) {
+//     if (!strcasecmp(buf,"hello")) {
+//         *color = 35;
+//         *bold = 0;
+//         return " World";
+//     }
+//     return NULL;
+// }
 
 int cmdline_new(const char *cmd, cmdline_cb cb)
 {
@@ -116,10 +116,6 @@ static void cmdline(char *line_in)
     }
     char *line = strdup(line_in);
     Args *args = parseArguments(line);
-    // if ( (args->argc > 1) && (args->argv[1][0] != '-')){ //arm-none-eabi-gcc getopt does not meet the standards
-    //     printf("cmd err\r\n");
-    //     goto err;
-    // }    
     Cmd *cmd = cmdline_find(args->argv[0]);
     if (cmd == NULL) {
         printf("cmd not found\r\n");
