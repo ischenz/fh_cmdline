@@ -42,7 +42,7 @@
 #define CMDLINE_USER "chen@STM32F407: "
 
 static int hello(int argc, char **argv) {
-    printf("Hello World\r\n");
+    printf("Hello World: argc: %d, argv[0]: %s\r\n", argc, argv[0]);
     return 0;
 }
 
@@ -52,3 +52,5 @@ int main(int argc, char **argv) {
     return 0;
 }
 ```
+### 运行效果
+![运行效果](./image.png)

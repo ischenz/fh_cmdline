@@ -117,11 +117,6 @@ static void cmdline(char *line_in)
     }
     char *line = strdup(line_in);
     Args *args = parseArguments(line);
-    /* */
-    for (int i = 0; i < args->argc; i++) {
-        printf(" * %d: %s\r\n", i, args->argv[i]);
-    }
-    /* */
     Cmd *cmd = cmdline_find(args->argv[0]);
     if (cmd == NULL) {
         printf("%s %d %s: (%s) not found\r\n", __FILE__, __LINE__, __func__, args->argv[0]);
