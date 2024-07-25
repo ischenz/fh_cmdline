@@ -4,7 +4,7 @@
 * 面向嵌入式MCU
 * 助力程序调试
 * 基于linenoise
-* 支持TAB不全, 方向键查询命令历史记录
+* 支持TAB补全, 方向键查询命令历史记录
 
 ## 使用方法
 * 确保移植的linenoise以及getopt()可以正常使用。
@@ -33,3 +33,23 @@
         cmdine_start();
     }
     ```
+
+## Example
+```C
+#include <stdio.h>
+#include "cmdline.h"
+
+#define CMDLINE_USER "chen@STM32F407: "
+
+static int hello(int argc, char **argv) {
+    printf("Hello World\r\n");
+    return 0;
+}
+
+int main(int argc, char **argv) {
+    cmdline_new("hello", hello);
+    while (1) {
+        cmdine_start(CMDLINE_USER);
+    }
+}
+```

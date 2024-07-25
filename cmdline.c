@@ -5,7 +5,6 @@
 #include <stdlib.h>
 
 #define CMDLINE_VERSION "1.0"
-#define CMDLINE_USER "chen@STM32F407: "
 
 typedef struct {
     int argc; // 参数个数
@@ -141,7 +140,7 @@ static int cmdline_list(int argc, char **argv)
     return 0;
 }
 
-int cmdine_start(void)
+int cmdine_start(const char *username)
 {
     char *line;
     linenoiseSetCompletionCallback(completion);
@@ -160,7 +159,7 @@ int cmdine_start(void)
     );
     cmdline_new("cmdlist", cmdline_list);
     while (1){
-        line = linenoise(CMDLINE_USER);
+        line = linenoise(username);
         if (line == NULL) {
             printf("\r\nlinenoise err!!!");
             break;
