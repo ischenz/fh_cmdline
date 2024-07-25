@@ -101,7 +101,7 @@ int cmdline_del(const char *cmd)
 {
     Cmd *i = cmdline_find(cmd);
     if (i == NULL) {
-        printf("%s %s:cmd not found\r\n", __FILE__, __LINE__);
+        printf("%s %d:cmd not found\r\n", __FILE__, __LINE__);
         return -1;
     } else {
         free(i->cmd);
