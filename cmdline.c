@@ -119,7 +119,7 @@ static void cmdline(char *line_in)
     Args *args = parseArguments(line);
     Cmd *cmd = cmdline_find(args->argv[0]);
     if (cmd == NULL) {
-        printf("%s %d:%s not found\r\n", args->argv[0], __FILE__, __LINE__);
+        printf("%s %d:%s not found\r\n", __FILE__, __LINE__, args->argv[0]);
         goto err;
     } else {
         optind = 1;
