@@ -1,3 +1,11 @@
+<!--
+ * @Author: ischen.x ischen.x@foxmail.com
+ * @Date: 2024-07-25 16:16:17
+ * @LastEditors: ischen.x ischen.x@foxmail.com
+ * @LastEditTime: 2024-07-26 14:52:48
+ * 
+ * Copyright (c) 2024 by fhchengz, All Rights Reserved. 
+-->
 # <center> FH_cmdline
 
 ## 介绍：
@@ -54,3 +62,11 @@ int main(int argc, char **argv) {
 ```
 ### 运行效果
 ![运行效果](./image.png)
+
+## 注：
+* example程序基于STM32F407
+* 工具链： arm-none-eabi(此工具链中的getopt()貌似不符合posix标准, 本项目依赖标准的getopt())
+
+## 实例
+* stm32f103c8t6, I2C设备扫描
+    ![image](./template01.gif)
