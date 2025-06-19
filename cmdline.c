@@ -1,11 +1,24 @@
 #include "cmdline.h"
-#include <stdio.h>
-#include <stdint.h>
-#include <unistd.h>
+#include "getopt.h"
 #include <string.h>
+#include "usart.h"
 #include <stdlib.h>
 
-#define CMDLINE_VERSION "1.0"
+#define USE_FREERTOS
+
+#ifdef USE_FREERTOS
+#include "FreeRTOS.h"
+#include "queue.h"
+extern QueueHandle_t UartQueueHandle;
+#endif
+
+#define CMDINE_HOST     "Chen@STM32F4: "
+
+#define CMDLINE_VERSION "1.1"
+
+#define cmdline_printf(fmt, ...)  printf(fmt, ##__VA_ARGS__)  
+
+#define CMD_ARG_COUNT_MAX 10 //最多10个参数
 
 typedef struct {
     int argc; // 参数个数
@@ -26,7 +39,7 @@ static Args* parseArguments(char *command) {
     // 动态分配内存给参数列表
     result->argv = malloc(CMD_ARG_COUNT_MAX * sizeof(char*)); // 假设最多10个参数
     if (result->argv == NULL) {
-        printf("Memory allocation failed.\n");
+        cmdline_printf("Memory allocation failed.\n");
     }
     
     // 使用strtok分割字符串
@@ -35,7 +48,7 @@ static Args* parseArguments(char *command) {
         // 再次动态分配内存给每个参数
         result->argv[result->argc] = strdup(token);
         if (result->argv[result->argc] == NULL) {
-            printf("Memory allocation failed.\n");
+            cmdline_printf("Memory allocation failed.\n");
         }
         result->argc++;
         token = strtok(NULL, delim);
@@ -62,14 +75,14 @@ static void completion(const char *buf, linenoiseCompletions *lc) {
     }
 }
 
-// static char *hints(const char *buf, int *color, int *bold) {
-//     if (!strcasecmp(buf,"hello")) {
-//         *color = 35;
-//         *bold = 0;
-//         return " World";
-//     }
-//     return NULL;
-// }
+static char *hints(const char *buf, int *color, int *bold) {
+    if (!strcasecmp(buf,"hello")) {
+        *color = 35;
+        *bold = 0;
+        return " World";
+    }
+    return NULL;
+}
 
 int cmdline_new(const char *cmd, cmdline_cb cb)
 {
@@ -101,7 +114,7 @@ int cmdline_del(const char *cmd)
 {
     Cmd *i = cmdline_find(cmd);
     if (i == NULL) {
-        printf("%s %d:cmd not found\r\n", __FILE__, __LINE__);
+        cmdline_printf("Cmd not found!!!\r\n");
         return -1;
     } else {
         free(i->cmd);
@@ -117,9 +130,13 @@ static void cmdline(char *line_in)
     }
     char *line = strdup(line_in);
     Args *args = parseArguments(line);
+    // if ( (args->argc > 1) && (args->argv[1][0] != '-')){ //arm-none-eabi-gcc getopt does not meet the standards
+    //     cmdline_printf("cmd err\r\n");
+    //     goto err;
+    // }    
     Cmd *cmd = cmdline_find(args->argv[0]);
     if (cmd == NULL) {
-        printf("%s %d %s: (%s) not found\r\n", __FILE__, __LINE__, __func__, args->argv[0]);
+        cmdline_printf("%s: Cmd not found!\r\n", args->argv[0]);
         goto err;
     } else {
         optind = 1;
@@ -131,24 +148,51 @@ err:
     free(line);
 }
 
+int a = 0;
+
 static int cmdline_list(int argc, char **argv)
 {
     Cmd *i = &cmdline_head_node;
     while (i->next != NULL) {
-        printf(" * %s\n", i->next->cmd);
+        cmdline_printf(" * %s\n", i->next->cmd);
         i = i->next;
     }
     return 0;
 }
 
-int cmdine_start(const char *username)
+static int cmdline_test(int argc, char **argv)
+{
+    for (int i = 0; i < argc; i++) {
+        cmdline_printf(" * %d --> %s\r\n", i, argv[i]);
+    }
+    int c;
+    while ((c = getopt(argc, argv, "abc:")) != -1) {
+        switch (c) {
+        case 'a':
+            cmdline_printf("a \r\n");
+            break;
+        case 'b':
+            cmdline_printf("b \r\n");
+            break;
+        case 'c':
+            cmdline_printf("c : %s\r\n", optarg);
+            break;
+        default:
+            break;
+        }
+    }
+    cmdline_printf("optind: %d\r\n", optind);
+    return 0;
+}
+
+int cmdine_start(void)
 {
     char *line;
     linenoiseSetCompletionCallback(completion);
     // linenoiseSetHintsCallback(hints);
-    printf(
-        "\r\n\r\n"
-        "Welcome to cmdine "CMDLINE_VERSION" (STM32)"
+    linenoiseClearScreen();
+    cmdline_printf(
+        "Welcome to cmdine "CMDLINE_VERSION" (STM32 ARM CORTEX-M4 ARCH-V%d)"
         "\r\n\r\n"
         " * Use cmdline_list to list all commands"
         "\r\n\r\n"
@@ -156,18 +200,41 @@ int cmdine_start(const char *username)
         "\r\n\r\n"
         " * Use the up and down arrows to browse the history command"
         "\r\n\r\n"
-        "Firmware compile time: %s %s\r\n", __DATE__, __TIME__
+        "Firmware compile time: %s %s\r\n",__ARM_ARCH, __DATE__, __TIME__
     );
     cmdline_new("cmdlist", cmdline_list);
+    cmdline_new("cmdline_test", cmdline_test);
     while (1){
-        line = linenoise(username);
+        line = linenoise(CMDINE_HOST);
         if (line == NULL) {
-            printf("\r\nlinenoise err!!!");
+            cmdline_printf("\r\nlinenoise err!!!");
             break;
         }
+        if (!strncmp(line,"historylen",10)) {
+            /* The "/historylen" command will change the history len. */
+            int len = atoi(line+10);
+            linenoiseHistorySetMaxLen(len);
+        } 
         linenoiseHistoryAdd(line);        
         cmdline(line);
         free(line);
     }
     return -1;
+}
+
+
+int cmdline_get_ctrl_c(void) 
+{
+     uint8_t data = 0;
+#ifdef USE_FREERTOS
+    xQueueReceive(UartQueueHandle, &data, 5/portTICK_PERIOD_MS);
+#else
+    if (Read_RingBuff(&Uart1_RingBuff, &data) != RINGBUFF_OK) {
+        return -1;
+    }
+#endif
+    if (data != 0x03) {
+        return -1;
+    }
+    return 0;
 }
