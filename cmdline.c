@@ -2,22 +2,20 @@
 #include "getopt.h"
 #include <string.h>
 #include "usart.h"
+#include <ctype.h>
 #include <stdlib.h>
 
 #define USE_FREERTOS
 
 #ifdef USE_FREERTOS
-#include "FreeRTOS.h"
-#include "queue.h"
-extern QueueHandle_t UartQueueHandle;
+    #include "FreeRTOS.h"
+    #include "queue.h"
+    extern QueueHandle_t UartQueueHandle;
 #endif
 
 #define CMDINE_HOST     "Chen@STM32F4: "
-
 #define CMDLINE_VERSION "1.1"
-
 #define cmdline_printf(fmt, ...)  printf(fmt, ##__VA_ARGS__)  
-
 #define CMD_ARG_COUNT_MAX 10 //最多10个参数
 
 typedef struct {
@@ -65,15 +63,69 @@ static void freeArguments(Args *args) {
     free(args);
 }
 
+#define IGNORE_CASE 1  // 1 = 忽略大小写, 0 = 区分大小写
+
+// 判断是否匹配前缀（支持大小写可选忽略）
+static int starts_with(const char *str, const char *prefix) {
+    if (IGNORE_CASE) {
+        while (*prefix && *str) {
+            if (tolower((unsigned char)*str) != tolower((unsigned char)*prefix))
+                return 0;
+            str++;
+            prefix++;
+        }
+    } else {
+        while (*prefix && *str) {
+            if (*str != *prefix)
+                return 0;
+            str++;
+            prefix++;
+        }
+    }
+    return *prefix == '\0';
+}
+
 static void completion(const char *buf, linenoiseCompletions *lc) {
-    Cmd *i = &cmdline_head_node;
-    while (i->next != NULL) {
-        if (i->next->cmd[0] == buf[0]) {
-            linenoiseAddCompletion(lc, i->next->cmd);
+    Cmd *i = cmdline_head_node.next; // 跳过头节点
+    size_t match_count = 0;
+    char common_prefix[128] = {0};
+
+    while (i != NULL) {
+        if (starts_with(i->cmd, buf)) {
+            linenoiseAddCompletion(lc, i->cmd);
+
+            // 公共前缀计算
+            if (match_count == 0) {
+                strncpy(common_prefix, i->cmd, sizeof(common_prefix) - 1);
+            } else {
+                size_t j = 0;
+                while (common_prefix[j] && i->cmd[j] && 
+                       tolower((unsigned char)common_prefix[j]) == tolower((unsigned char)i->cmd[j])) {
+                    j++;
+                }
+                common_prefix[j] = '\0';
+            }
+            match_count++;
         }
         i = i->next;
     }
+
+    if (match_count > 1) {
+        // 这里只是调试输出，可以结合 linenoise 的 API 进行实际补全
+        // linenoiseAddCompletion(lc, common_prefix);
+        // printf("公共前缀: %s\n", common_prefix);
+    }
 }
+
+// static void completion(const char *buf, linenoiseCompletions *lc) {
+//     Cmd *i = &cmdline_head_node;
+//     while (i->next != NULL) {
+//         if (i->next->cmd[0] == buf[0]) {
+//             linenoiseAddCompletion(lc, i->next->cmd);
+//         }
+//         i = i->next;
+//     }
+// }
 
 static char *hints(const char *buf, int *color, int *bold) {
     if (!strcasecmp(buf,"hello")) {
@@ -147,8 +199,6 @@ err:
     freeArguments(args);
     free(line);
 }
-
-int a = 0;
 
 static int cmdline_list(int argc, char **argv)
 {
