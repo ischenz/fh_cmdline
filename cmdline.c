@@ -87,45 +87,15 @@ static int starts_with(const char *str, const char *prefix) {
 
 static void completion(const char *buf, linenoiseCompletions *lc) {
     Cmd *i = cmdline_head_node.next; // 跳过头节点
-    size_t match_count = 0;
     char common_prefix[128] = {0};
 
     while (i != NULL) {
         if (starts_with(i->cmd, buf)) {
             linenoiseAddCompletion(lc, i->cmd);
-
-            // 公共前缀计算
-            if (match_count == 0) {
-                strncpy(common_prefix, i->cmd, sizeof(common_prefix) - 1);
-            } else {
-                size_t j = 0;
-                while (common_prefix[j] && i->cmd[j] && 
-                       tolower((unsigned char)common_prefix[j]) == tolower((unsigned char)i->cmd[j])) {
-                    j++;
-                }
-                common_prefix[j] = '\0';
-            }
-            match_count++;
         }
         i = i->next;
     }
-
-    if (match_count > 1) {
-        // 这里只是调试输出，可以结合 linenoise 的 API 进行实际补全
-        // linenoiseAddCompletion(lc, common_prefix);
-        // printf("公共前缀: %s\n", common_prefix);
-    }
 }
-
-// static void completion(const char *buf, linenoiseCompletions *lc) {
-//     Cmd *i = &cmdline_head_node;
-//     while (i->next != NULL) {
-//         if (i->next->cmd[0] == buf[0]) {
-//             linenoiseAddCompletion(lc, i->next->cmd);
-//         }
-//         i = i->next;
-//     }
-// }
 
 static char *hints(const char *buf, int *color, int *bold) {
     if (!strcasecmp(buf,"hello")) {
