@@ -15,7 +15,7 @@
 
 #define CMDINE_HOST     "Chen@STM32F4: "
 #define CMDLINE_VERSION "1.1"
-#define cmdline_printf(fmt, ...)  printf(fmt, ##__VA_ARGS__)  
+#define cmdline_printf(fmt, ...)  uart_printf(fmt, ##__VA_ARGS__)  
 #define CMD_ARG_COUNT_MAX 10 //最多10个参数
 
 typedef struct {
@@ -158,7 +158,7 @@ static void cmdline(char *line_in)
     // }    
     Cmd *cmd = cmdline_find(args->argv[0]);
     if (cmd == NULL) {
-        cmdline_printf("%s: Cmd not found!\r\n", args->argv[0]);
+        cmdline_printf("E: Cmd not found: %s\r\n", args->argv[0]);
         goto err;
     } else {
         optind = 1;
@@ -212,7 +212,7 @@ int cmdine_start(void)
     // linenoiseSetHintsCallback(hints);
     linenoiseClearScreen();
     cmdline_printf(
-        "Welcome to cmdine "CMDLINE_VERSION" (STM32 ARM CORTEX-M4 ARCH-V%d)"
+        "Welcome to cmdine V"CMDLINE_VERSION" (STM32 ARM CORTEX-M4 ARCH-V%d)"
         "\r\n\r\n"
         " * Use cmdline_list to list all commands"
         "\r\n\r\n"
@@ -227,7 +227,7 @@ int cmdine_start(void)
     while (1){
         line = linenoise(CMDINE_HOST);
         if (line == NULL) {
-            cmdline_printf("\r\nlinenoise err!!!");
+            cmdline_printf("\r\nW: linenoise exit!!!");
             break;
         }
         if (!strncmp(line,"historylen",10)) {
@@ -247,7 +247,7 @@ int cmdline_get_ctrl_c(void)
 {
      uint8_t data = 0;
 #ifdef USE_FREERTOS
-    xQueueReceive(UartQueueHandle, &data, 5/portTICK_PERIOD_MS);
+    xQueueReceive(UartQueueHandle, &data, 0);
 #else
     if (Read_RingBuff(&Uart1_RingBuff, &data) != RINGBUFF_OK) {
         return -1;
