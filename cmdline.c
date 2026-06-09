@@ -4,6 +4,7 @@
 #include "usart.h"
 #include <ctype.h>
 #include <stdlib.h>
+// #include "fatfs.h"
 
 #define USE_FREERTOS
 
@@ -207,6 +208,8 @@ static int cmdline_test(int argc, char **argv)
 
 int cmdine_start(void)
 {
+    // FRESULT ret;
+    // FATFS sd_fs;
     char *line;
     linenoiseSetCompletionCallback(completion);
     // linenoiseSetHintsCallback(hints);
@@ -222,6 +225,12 @@ int cmdine_start(void)
         "\r\n\r\n"
         "Firmware compile time: %s %s\r\n",__ARM_ARCH, __DATE__, __TIME__
     );
+    // ret = f_mount(&sd_fs, "0:/", 1);
+    // if (ret == FR_OK) {
+    //     linenoiseHistoryLoad("ln.txt");
+    // } else {
+    //     cmdline_printf("W: History not loaded\r\n");
+    // }
     cmdline_new("cmdlist", cmdline_list);
     cmdline_new("cmdline_test", cmdline_test);
     while (1){
@@ -235,7 +244,8 @@ int cmdine_start(void)
             int len = atoi(line+10);
             linenoiseHistorySetMaxLen(len);
         } 
-        linenoiseHistoryAdd(line);        
+        linenoiseHistoryAdd(line);    
+        // linenoiseHistorySave("ln.txt");    
         cmdline(line);
         free(line);
     }
