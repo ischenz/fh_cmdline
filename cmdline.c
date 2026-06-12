@@ -146,6 +146,17 @@ int cmdline_del(const char *cmd)
     return 0;
 }
 
+int cmdline_get_count(void)
+{
+    int count = 0;
+    Cmd *i = cmdline_head_node.next;
+    while (i != NULL) {
+        count++;
+        i = i->next;
+    }
+    return count;
+}
+
 static void cmdline(char *line_in)
 {
     if (strlen(line_in) == 0) { // 命令行仅输入回车

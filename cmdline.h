@@ -28,6 +28,7 @@ typedef struct _cmd{
 int cmdine_start(void);
 int cmdline_new(const char *cmd, cmdline_cb cb);
 int cmdline_del(const char *cmd);
+int cmdline_get_count(void);
 int cmdline_get_ctrl_c(void);
 
 #endif /* __CMDLINE_H */
