@@ -70,3 +70,9 @@ int main(int argc, char **argv) {
 ## 实例
 * stm32f103c8t6, I2C设备扫描
     ![image](./template01.gif)
+
+## 许可证
+
+本项目采用 [MIT License](./LICENSE)。
+
+依赖项 [linenoise](https://github.com/antirez/linenoise) 采用 BSD-2-Clause 协议，使用前请自行获取并移植。
